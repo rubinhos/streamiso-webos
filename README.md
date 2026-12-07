@@ -83,7 +83,7 @@ C:\dev\streamiso-webos\tools\ares.cmd ares-setup-device -a tv -i "host=192.168.0
 C:\dev\streamiso-webos\tools\ares.cmd ares-novacom --device tv --getkey
 
 # Each version
-C:\dev\streamiso-webos\tools\ares.cmd ares-install --device tv io.github.rubinhos.streamiso_0.1.0_all.ipk
+C:\dev\streamiso-webos\tools\ares.cmd ares-install --device tv io.github.rubinhos.streamiso_0.2.1_all.ipk
 ```
 
 Give file paths relative to the current folder, with forward slashes: only that folder is visible in the container.

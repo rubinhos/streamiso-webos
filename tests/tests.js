@@ -36,6 +36,11 @@
       })();
     });
   }
+  // Like until, but answers true or false instead of failing: for checks of the focus, which the stream page takes
+  // now and then and the app takes back within half a second, so a single look could land in between.
+  function eventually(test, ms) {
+    return until(test, "", ms || 1500).then(function () { return true; }, function () { return false; });
+  }
 
   function post(path, body) {
     return fetch(path, { method: "POST", body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
@@ -390,7 +395,9 @@
         return press("back");
       }).then(function () {
         check("Back opens the bar", shown("bar"));
-        check("the bar focuses Pause or Play", active().id === "btn-toggle", active().id);
+        return eventually(function () { return active().id === "btn-toggle"; });
+      }).then(function (onToggle) {
+        check("the bar focuses Pause or Play", onToggle, active().id);
         return press("right");
       }).then(actions).then(function (log) {
         check("arrows do not reach the DVD while the bar is open", !hasAction(log, "nav"), log);
@@ -420,7 +427,9 @@
         return sleep(500);
       }).then(function () {
         check("the bar closes by itself", !shown("bar"));
-        check("the focus is safe after it closes", active().id === "sink");
+        return eventually(function () { return active().id === "sink"; });
+      }).then(function (inSink) {
+        check("the focus is safe after it closes", inSink, active().id);
         S().player.config.barHideMs = 6000;
         return clearLog();
       }).then(function () {
@@ -460,7 +469,9 @@
       }).then(function () {
         return until(function () { return shown("pop"); }, "the subtitles list");
       }).then(function () {
-        check("the list has the focus", active().parentElement.id === "pop-list", active().tagName);
+        return eventually(function () { return active().parentElement.id === "pop-list"; });
+      }).then(function (inList) {
+        check("the list has the focus", inList, active().tagName);
         check("id -1 reads Off", active().textContent === "Off", active().textContent);
         return press("down");
       }).then(function () {
@@ -548,8 +559,11 @@
       }).then(clearLog).then(function () {
         return press("enter");
       }).then(actions).then(function (log) {
-        check("in the film, OK never opens the bar", !shown("bar"));
-        check("in the film, OK still goes to the disc", hasAction(log, "nav", "activate"), log);
+        check("in the film, OK opens the bar", shown("bar"));
+        check("that OK does not reach the disc", !hasAction(log, "nav"), log);
+        return press("back");
+      }).then(function () {
+        check("Back closes the bar OK opened", !shown("bar"));
         return sleep(450);
       }).then(clearLog).then(function () {
         return press("up");
@@ -573,10 +587,11 @@
       }).then(function () {
         return sleep(1500);
       }).then(clearLog).then(function () {
-        return pressAll(["left", "up"]);
+        return pressAll(["left", "up", "enter"]);
       }).then(actions).then(function (log) {
         check("in the film, Left goes to the disc", hasAction(log, "nav", "left"), log);
         check("right after using the disc, Up stays with it", hasAction(log, "nav", "up") && !shown("bar"), log);
+        check("right after using the disc, OK stays with it", hasAction(log, "nav", "activate") && !shown("bar"), log);
         return post("/_mock/set", { film_length: 120 });
       }).then(function () {
         return sleep(1500);
@@ -610,9 +625,14 @@
       }).then(function () {
         return press("info");  // a DVD starts with the bar closed (Back would be Return in the film)
       }).then(function () {
+        // Up before the bar has its focus would go nowhere, and the stream page may hold the focus for a moment.
+        return until(function () { return shown("bar") && $("bar").contains(active()); }, "the focus in the bar", 3000);
+      }).then(function () {
         return press("up");
       }).then(function () {
-        check("up from the buttons reaches the progress line", active().id === "progress", active().outerHTML.slice(0, 90));
+        return eventually(function () { return active().id === "progress"; });
+      }).then(function (onLine) {
+        check("up from the buttons reaches the progress line", onLine, active().outerHTML.slice(0, 90));
         return clearLog();
       }).then(function () {
         var before = parseInt($("progress-fill").style.width, 10);
@@ -628,10 +648,7 @@
         var seeks = log.filter(function (e) { return e.action === "seek"; });
         check("one seek is sent when the presses stop", seeks.length === 1, seeks);
         check("the seek went 30 s ahead", seeks.length === 1 && seeks[0].value >= 2560 && seeks[0].value < 2590, seeks);
-        // The stream page still takes the focus now and then, and the app takes it back within half a second,
-        // so a single look could land in between.
-        return until(function () { return active().id === "progress"; }, "the focus on the line", 1500)
-          .then(function () { return true; }, function () { return false; });
+        return eventually(function () { return active().id === "progress"; });
       }).then(function (onLine) {
         check("left and right do not leave the line", onLine, active().id);
         return clearLog();

@@ -36,7 +36,7 @@ docker run --rm -p 8090:8090 -p 8091:8091 -v "$PWD:/repo:ro" python:3.12-slim py
 | A season's discs | Move and open | Return to the catalog |
 | Settings | Move, OK to type | Return to the catalog |
 | DVD menu, bar closed | Go to the disc's menu | Open the bar |
-| DVD film, bar closed | Up and Down open the bar. Left, Right and OK go to the disc | Return: the menu of what is playing |
+| DVD film, bar closed | Up, Down and OK open the bar. Left and Right go to the disc | Return: the menu of what is playing |
 | DVD, bar open | Move between the controls | Close the bar |
 | Blu-ray, bar closed | Go to the disc (its menu, or its pop-up menu over the film) | Open the bar |
 | CD | Move through the tracks and controls | Return to the catalog |
@@ -53,7 +53,7 @@ docker run --rm -p 8090:8090 -p 8091:8091 -v "$PWD:/repo:ro" python:3.12-slim py
   the disc's pop-up menu over the film (discs refuse their main menu during the film). After the start the loading
   screen stays up, saying why, until the disc's time moves: its Java program takes about 20 seconds to start.
 - A menu is recognized by title 0, no duration, or a duration under 5 minutes. Real menus report a duration, so that alone
-  is not enough. For 5 seconds after using the disc (any arrow or OK), Up and Down stay with it even in what looks like a film.
+  is not enough. For 5 seconds after using the disc (any arrow or OK), Up, Down and OK stay with it even in what looks like a film.
 - The back arrow in the bar, or Stop, leaves a DVD.
 - **Progress line:** press Up from the buttons to reach it, then Left and Right to move. The jump happens when you stop
   pressing, or right away with OK. Holding the key moves faster.
