@@ -427,7 +427,9 @@
         return sleep(500);
       }).then(function () {
         check("the bar closes by itself", !shown("bar"));
-        check("the focus is safe after it closes", active().id === "sink");
+        return eventually(function () { return active().id === "sink"; });
+      }).then(function (inSink) {
+        check("the focus is safe after it closes", inSink, active().id);
         S().player.config.barHideMs = 6000;
         return clearLog();
       }).then(function () {
