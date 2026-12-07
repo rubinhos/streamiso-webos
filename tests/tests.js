@@ -557,8 +557,11 @@
       }).then(clearLog).then(function () {
         return press("enter");
       }).then(actions).then(function (log) {
-        check("in the film, OK never opens the bar", !shown("bar"));
-        check("in the film, OK still goes to the disc", hasAction(log, "nav", "activate"), log);
+        check("in the film, OK opens the bar", shown("bar"));
+        check("that OK does not reach the disc", !hasAction(log, "nav"), log);
+        return press("back");
+      }).then(function () {
+        check("Back closes the bar OK opened", !shown("bar"));
         return sleep(450);
       }).then(clearLog).then(function () {
         return press("up");
@@ -582,10 +585,11 @@
       }).then(function () {
         return sleep(1500);
       }).then(clearLog).then(function () {
-        return pressAll(["left", "up"]);
+        return pressAll(["left", "up", "enter"]);
       }).then(actions).then(function (log) {
         check("in the film, Left goes to the disc", hasAction(log, "nav", "left"), log);
         check("right after using the disc, Up stays with it", hasAction(log, "nav", "up") && !shown("bar"), log);
+        check("right after using the disc, OK stays with it", hasAction(log, "nav", "activate") && !shown("bar"), log);
         return post("/_mock/set", { film_length: 120 });
       }).then(function () {
         return sleep(1500);

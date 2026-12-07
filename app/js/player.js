@@ -1,6 +1,6 @@
 // The player. The same keys do different things depending on what is on screen:
 //   DVD starting:    the bar stays closed, so nothing covers the disc's own menu. Back or Info open it.
-//   DVD, bar closed: Left, Right and OK always go to the disc through the API. Up and Down go to it in a menu,
+//   DVD, bar closed: Left and Right always go to the disc through the API. Up, Down and OK go to it in a menu,
 //                    and open the bar during a film. During a film Back is Return, the Menu key of a DVD remote:
 //                    back to the menu of what is playing. In a menu Back opens the bar (a remote without an Info
 //                    key has no other way to it there), and Info always does.
@@ -46,7 +46,7 @@
   }
   function fire(action, value) { cmd(action, value).catch(function () { /* already shown */ }); }
 
-  // Up and Down open the bar during a film, but a disc's menu needs them. On real discs a menu reports title 0
+  // Up, Down and OK open the bar during a film, but a disc's menu needs them. On real discs a menu reports title 0
   // and a duration of seconds to a few minutes, so a short title counts as a menu, as it does for StreamISO's
   // resume. A menu may still look like a film, so these keys also stay with the disc right after using it.
   // A Blu-ray counts as always in a menu: the background of its menu is a long video, so the length says
@@ -56,7 +56,7 @@
     var st = session.status;
     return !st || !st.length || st.title === 0 || st.length < MENU_MAX_SECONDS;
   }
-  function upDownGoToDisc() {
+  function keysGoToDisc() {
     return inMenu() || Date.now() - session.lastNav < config.navWindowMs;
   }
   // Return: the Root menu of the part of the disc that is playing, where the disc's author sends the Menu key of
@@ -626,10 +626,9 @@
       if (!session.barOpen) {
         if (name === "info" || (name === "back" && inMenu())) openBar();
         else if (name === "back") sendReturn();
-        else if (name === "enter") sendNav("activate");
         else if (name === "left" || name === "right") sendNav(name);
-        else if (name === "up" || name === "down") {
-          if (upDownGoToDisc()) sendNav(name);
+        else if (name === "up" || name === "down" || name === "enter") {
+          if (keysGoToDisc()) sendNav(name === "enter" ? "activate" : name);
           else openBar();
         }
         return;
