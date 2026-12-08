@@ -49,6 +49,9 @@
   // Up, Down and OK open the bar during a film, but a disc's menu needs them. On real discs a menu reports title 0
   // and a duration of seconds to a few minutes, so a short title counts as a menu, as it does for StreamISO's
   // resume. A menu may still look like a film, so these keys also stay with the disc right after using it.
+  // When the status goes from a menu to a film, the disc's own keys took it there, and the film needs the bar:
+  // the keys come back at once instead of after navWindowMs. A menu that looks like a film never makes that move,
+  // so it keeps the window.
   // A Blu-ray counts as always in a menu: the background of its menu is a long video, so the length says
   // nothing, and its pop-up menu shows over the film. Back or Info open the bar, where Disc menu opens the pop-up.
   function inMenu() {
@@ -408,7 +411,9 @@
         return;
       }
       current.vlcUp = true;
+      var wasMenu = current.status && inMenu();
       current.status = st;
+      if (wasMenu && !inMenu()) current.lastNav = 0;
       if (current.bdOpening && st.state === "playing" && st.time > 0) current.bdOpening = false;
       if (current.started) S$("loading").hidden = !current.bdOpening && !current.reconnecting;
       else S$("loading-text").textContent = current.streamReady ? "Starting the disc" : "Connecting to the video";
