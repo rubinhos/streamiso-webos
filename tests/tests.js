@@ -612,6 +612,38 @@
       });
     },
 
+    // OK in the disc's menu starts the film; once the status shows the film, the keys open the bar again
+    // without waiting for the window that keeps them with the disc after using it.
+    function menuToFilm() {
+      return toCatalog().then(function () {
+        S().player.config.navWindowMs = 5000;
+        S().focus.focus(discCard(DVD_PLAIN));
+        return press("enter");
+      }).then(function () {
+        return until(function () { return S().player.isOpen() && !shown("loading"); }, "the disc to start");
+      }).then(function () {
+        return sleep(1200);  // the status reports the menu
+      }).then(clearLog).then(function () {
+        return press("enter");
+      }).then(actions).then(function (log) {
+        check("in the menu, OK presses the disc's button", hasAction(log, "nav", "activate") && !shown("bar"), log);
+        return sleep(1500);  // the status now reports the film, well inside the 5 s window
+      }).then(clearLog).then(function () {
+        return press("up");
+      }).then(actions).then(function (log) {
+        check("once the film shows, Up opens the bar", shown("bar"));
+        check("that Up does not reach the disc", !hasAction(log, "nav"), log);
+        return press("back");
+      }).then(function () {
+        return press("left");  // the disc's keys still work in the film
+      }).then(clearLog).then(function () {
+        return press("up");
+      }).then(actions).then(function (log) {
+        check("right after using the disc in the film, Up still goes to it", hasAction(log, "nav", "up") && !shown("bar"), log);
+        return press("stop");
+      });
+    },
+
     function seekLine() {
       return toCatalog().then(function () {
         S().focus.focus(discCard(DVD_RESUME));
